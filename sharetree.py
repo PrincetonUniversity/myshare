@@ -24,8 +24,6 @@ try:
 except ModuleNotFoundError:
     blessed_is_available = False
 
-#TODO move to config
-WIDTH = 80
 
 
 class TreeNode:
@@ -211,7 +209,7 @@ class ShareTree:
             if node.data.user == "--":
                 tag = node.tag
             else:
-                tag = node.data.user
+                tag = f"{node.data.user}*"
             new_tree.create_node(tag, node.identifier, parent=parent_node)
         return new_tree.show(stdout=False)
 
@@ -227,7 +225,7 @@ class ShareTree:
         s += f"Leaves count: {len(self.tree.leaves())}\n"
         s += f"Tree depth: {self.tree.depth()}\n"
         s += f"Is total (--) in tree? {'total (--)' in self.tree}\n"
-        s += f'Root to user paths: {self.root_to_user_paths}\n\n'
+        s += f'root-to-user paths: {self.root_to_user_paths}\n\n'
         return s
 
 
@@ -375,7 +373,6 @@ class ShareTree:
                               accounts_to_color: tuple[str, ...] = (),
                               user_to_color: str = "",
                               group_by_account: bool = False,
-                              show_all_rows: bool = True,
                               show_zero_usage: bool = False,
                               user_as_account: bool = False,
                               output_width: int = 80,
@@ -408,7 +405,7 @@ class ShareTree:
 
         if not descendants:
             return f'No table since "{node_id.split()[0]}" has no descendants.'
-        
+
         for desc in descendants:
             num_active_users = self.number_of_active_users(desc.identifier)
             min_fs, max_fs = self.min_max_fairshare(desc)
@@ -428,7 +425,7 @@ class ShareTree:
             rows.sort(key=lambda x: x[2], reverse=True)
         else:
             raise ValueError(f"Invalid sort_by value: {sort_by!r}.")
- 
+
         account = []
         user = []
         shares = []
@@ -454,8 +451,12 @@ class ShareTree:
 
         all_users = bool(all(ch.is_leaf() and "(--)" not in ch.identifier
                              for ch in self.tree.children(node_id)))
-        all_accounts = bool(all("(--)" in ch.identifier
-                                for ch in self.tree.children(node_id)))
+        if show_zero_usage:
+            all_accounts = bool(all("(--)" in ch.identifier
+                                    for ch in self.tree.children(node_id)))
+        else:
+            all_accounts = bool(all("(--)" in ch.identifier or ("(--)" not in ch.identifier and ch.data.raw_usage == "0")
+                                    for ch in self.tree.children(node_id)))
         mixed = False
         num_leaves = sum([ch.is_leaf() for ch in self.tree.children(node_id)])
         if num_leaves > 0 and num_leaves < len(self.tree.children(node_id)) and \
@@ -504,14 +505,15 @@ class ShareTree:
             return table
         elif mixed:
             #account = ["--" if usr != "--" else acc for acc, usr in zip(account, user)]
+            mxd = [nx if usr == "--" else fs for usr, fs, nx in zip(user, fair, minmax)]
             lfs_fmt = self.format_levelfs_list(lfs, padding=True)
             columns = {"Account": account,
                        "User": user,
+                       "Shares": shares,
                        "Usage": usage_props,
                        "LevelFS": lfs_fmt,
-                       "Fairshare": minmax,
+                       "Fairshare": mxd,
                        "ActiveUsers": users}
-            
             if args_account:
                 caption = ""
             else:
@@ -535,13 +537,16 @@ class ShareTree:
                        "Fairshare": minmax,
                        "ActiveUsers": users}
             up = "\u2191"
-            caption_raw = (f"In the table above ({up}), the minimum and maximum Fairshare "
-                           "values of the users within each account are shown. "
-                           "Fairshare values are assigned in segments. The users "
-                           "within the account with the highest LevelFS are "
-                           "assigned the highest Fairshare values. The higher your "
-                           "Fairshare, the shorter your queue time.")
-            caption = textwrap.TextWrapper(width=output_width).fill(caption_raw)
+            if args_account:
+                caption = ""
+            else:
+                caption_raw = (f"In the table above ({up}), the minimum and maximum Fairshare "
+                               "values of the users within each account are shown. "
+                               "Fairshare values are assigned in segments. The users "
+                               "within the account with the highest LevelFS are "
+                               "assigned the highest Fairshare values. The higher your "
+                               "Fairshare, the shorter your queue time.")
+                caption = textwrap.TextWrapper(width=output_width).fill(caption_raw)
             table = self.create_table(columns,
                                       show_zero_usage=show_zero_usage,
                                       vertical_line=vertical_line,
@@ -741,7 +746,7 @@ class ShareTree:
     def format_fairshare_line(fs: str) -> str:
         """Format and colorize the fairshare value."""
         fs_str = f"{float(fs):{f'.{c.FAIRSHARE_DIGITS}f'}}"
-        padding = " " * ((WIDTH - len(fs_str) - len("Fairshare: ")) // 2)
+        padding = " " * ((c.WIDTH - len(fs_str) - len("Fairshare: ")) // 2)
         if float(fs) >= 0.75:
             color = "green"
         elif float(fs) <= 0.28:
@@ -765,7 +770,7 @@ class ShareTree:
         """Return an explain of the fairshare of the user and what they can
            expect for queue times."""
         rank, pct, direction = self.fairshare_rank(fs_str)
-        wrapper = textwrap.TextWrapper(width=WIDTH)
+        wrapper = textwrap.TextWrapper(width=c.WIDTH)
         fs = float(fs_str)
         if fs >= 0.75:
             msg = (f"Good news! Your fairshare "
@@ -790,6 +795,8 @@ class ShareTree:
            a pager or output the table in reverse order so that the users with
            the highest usage are at the bottom."""
         rows = table.splitlines()
+        if len(rows) < c.NUM_ROWS_TABLE_TRUNCATION + 2:
+            return table
         trun_row = rows[c.NUM_ROWS_TABLE_TRUNCATION - 1]
         indices = [column.end() - 1 for column in re.finditer(r"\S+", trun_row)]
         chars = list(" " * len(trun_row))
@@ -826,7 +833,7 @@ class ShareTree:
             print(table)
             if not group_by_account and not show_zero_usage:
                 print('Note: Users with zero "Usage" are not shown.')
-        elif num_table_lines == 2 and not show_zero_usage:
+        elif num_table_lines == 2 and not show_zero_usage and "There are no" not in table:
             print()
             print(table, end="")
             print(f"    No {ua} shown since all users have zero Usage")

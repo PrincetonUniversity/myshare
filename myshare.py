@@ -42,18 +42,22 @@ if __name__ == "__main__":
     parser.add_argument("-s", "--shares", action="store_true",
                         help="show high-level accounts sorted by shares")
     parser.add_argument("-a", "--show-all-rows", action="store_true",
-                        help="show all rows of table or disable row truncation")
+                        help="show all rows of table by disabling row truncation")
     parser.add_argument("-z", "--show-zero-usage", action="store_true",
-                        help="show users with zero usage")
-    parser.add_argument("-k", "--skip-accounts", type=str, default=None,
+                        help="show users and accounts with zero usage")
+    parser.add_argument("-c", "--concise", action="store_true",
+                        help="only show the LevelFS values for the first level")
+    parser.add_argument("-k", "--skip-accounts", type=str, default=None, metavar="ACCOUNTS",
                         help="comma-separated list of high-level accounts to skip")
+    parser.add_argument("-o", "--only", type=str, default=None, metavar="ACCOUNT",
+                        help="only show results for this account when a user has multiple accounts")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="show more details")
     args = parser.parse_args()
     if args.group_by_account and args.account is None:
         print("The -g flag can only be used when -A <account> is specified.")
         sys.exit(1)
- 
+
     cluster_name = get_cluster_name()
     if args.verbose:
         print(f"INFO: Cluster name is {cluster_name}")
@@ -74,7 +78,7 @@ if __name__ == "__main__":
         """For offline development, run the command below:
            sshare -a -l -n -o Account,User,RawShares,NormShares,RawUsage,EffectvUsage,FairShare,LevelFS > sshare.txt
         """
-        with open("sshare_adroit.txt", "r", encoding="utf8") as fp:
+        with open("sshare_stellar.txt", "r", encoding="utf8") as fp:
             text = fp.read()
             mytree.get_raw_data(text)
     else:
@@ -109,6 +113,8 @@ if __name__ == "__main__":
     if args.shares:
         print(title_with_bars("  S H A R E S  "))
         for num_accounts_shown, path in enumerate(mytree.root_to_user_paths):
+            if args.only and f"{args.only} (--)" not in path:
+                continue
             if args.verbose:
                 print("INFO: The -v flag has no effect on -s or --shares.")
             node_id_top_level = mytree.get_top_level_node_id(path,
@@ -162,7 +168,6 @@ if __name__ == "__main__":
                                                  accounts_to_color=accounts_to_color,
                                                  group_by_account=args.group_by_account,
                                                  args_account=args.account,
-                                                 show_all_rows=args.show_all_rows,
                                                  show_zero_usage=args.show_zero_usage,
                                                  output_width=c.WIDTH)
             mytree.print_account_table(table,
@@ -180,12 +185,17 @@ if __name__ == "__main__":
             sys.exit(1)
         sys.exit(0)
 
- 
+
     #############
     ## U S E R ##
     #############
     print(title_with_bars("  M Y    S H A R E  "))
     for num_accounts_shown, path in enumerate(mytree.root_to_user_paths):
+        if args.only and f"{args.only} (--)" not in path:
+            continue
+        show_zero_usage_override = args.show_zero_usage
+        #if mytree.tree[path[-1]].data.raw_usage == "0" and not show_zero_usage_override:
+        #    show_zero_usage_override = True
         node_id = path[-1]
         node_id_top_level = mytree.get_top_level_node_id(path,
                                                          c.SKIP_ROOT_ACCOUNTS,
@@ -221,7 +231,7 @@ if __name__ == "__main__":
                '\nhttps://researchcomputing.princeton.edu/support/knowledge-base/job-priority\n')
         print(msg)
 
-        if not args.verbose:
+        if args.concise:
             print("The table below shows the accounts sorted by LevelFS which is normalized")
             print("Shares divided by normalized Usage:\n")
             accounts_to_color = tuple([p.split()[0] for p in path[:-1]])
@@ -231,11 +241,10 @@ if __name__ == "__main__":
                                                sort_by="LevelFS",
                                                user_to_color=args.user,
                                                accounts_to_color=accounts_to_color,
-                                               show_all_rows=args.show_all_rows,
-                                               show_zero_usage=args.show_zero_usage,
+                                               show_zero_usage=show_zero_usage_override,
                                                output_width=c.WIDTH,
                                                fields=fields_acc))
-        if args.verbose:
+        if not args.concise:
             sr_account: str
             for sr_account in c.SKIP_ROOT_ACCOUNTS:
                 nid = f"{sr_account} (--)"
@@ -254,15 +263,14 @@ if __name__ == "__main__":
                                                    tabbing=i,
                                                    vertical_line=True,
                                                    accounts_to_color=accounts_to_color,
-                                                   show_all_rows=args.show_all_rows,
-                                                   show_zero_usage=args.show_zero_usage,
+                                                   show_zero_usage=show_zero_usage_override,
                                                    output_width=c.WIDTH,
                                                    user_to_color=args.user), end="")
                 if i < len(path) - 2:
                     print(f"{' ' * 5 * (i - 0)}│")
                     print(f"{' ' * 5 * (i - 0)}└────", end="")
             print("\n")
-            s = ("Accounts with LevelFS > 1 have been under-served by Slurm. User within "
+            s = ("Fairshare is one of five contributions to job priority.\n\nAccounts with LevelFS > 1 have been under-served by Slurm. User within "
                  "those accounts will receive a priority boost. Similarly, accounts with "
                  "LevelFS < 1 will receive a priority penalty since they have been over-served. "
                  "When all accounts are running the shares breakdown will "
@@ -273,8 +281,8 @@ if __name__ == "__main__":
                  "for periods of time. Then the effective shares increases for everyone else.\n")
             print(textwrap.fill(s, width=c.WIDTH))
             print("More important than shares is your LevelFS Rank at level 2\n")
-            """
             j = SingleJobBreakdown(args.user, fs)
+            """
             j.get_job_data()
             j.parse()
             #if j.job_dict:
