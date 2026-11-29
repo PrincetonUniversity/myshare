@@ -15,9 +15,9 @@ SHARES_PREC = 0
 # is a pattern needed to differentiate different clusters?
 # Use --skip=total,pli,ailab to override these config.py settings
 # Use --skip="" to not skip any accounts
-#SKIP_ROOT_ACCOUNTS = ("total", "pli", "ailab-c", "ailab-p")
+SKIP_ROOT_ACCOUNTS = ("total", "pli", "ailab-c", "ailab-p")
 #SKIP_ROOT_ACCOUNTS = ("total",)
-SKIP_ROOT_ACCOUNTS = ()
+#SKIP_ROOT_ACCOUNTS = ()
 
 # if set then will be displayed at bottom of verbose output
 MORE_INFO_URL = "https://researchcomputing.princeton.edu/support/knowledge-base/job-priority"
@@ -26,9 +26,9 @@ MORE_INFO_URL = "https://researchcomputing.princeton.edu/support/knowledge-base/
 FACTORS = ("SITE", "AGE", "FAIRSHARE", "JOBSIZE", "QOS")
 
 # remove root user from tree if it has zero usage
-REMOVE_ROOT_USER = False
+REMOVE_ROOT_USER = True
 
-# list of cluster names to ignore
+# list of cluster names to ignore (should this be cluster: top-level account pair?)
 IGNORE_CLUSTERS = ()
 
 # limit long tables to this number of rows

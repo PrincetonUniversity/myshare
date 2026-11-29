@@ -450,13 +450,14 @@ class ShareTree:
         usage_props = self.add_proportions(usage, decimals=decimals)
 
         all_users = bool(all(ch.is_leaf() and "(--)" not in ch.identifier
-                             for ch in self.tree.children(node_id)))
+                         for ch in self.tree.children(node_id)))
         if show_zero_usage:
             all_accounts = bool(all("(--)" in ch.identifier
-                                    for ch in self.tree.children(node_id)))
+                                for ch in self.tree.children(node_id)))
         else:
-            all_accounts = bool(all("(--)" in ch.identifier or ("(--)" not in ch.identifier and ch.data.raw_usage == "0")
-                                    for ch in self.tree.children(node_id)))
+            all_accounts = bool(all("(--)" in ch.identifier or
+                                    ("(--)" not in ch.identifier and ch.data.raw_usage == "0")
+                                for ch in self.tree.children(node_id)))
         mixed = False
         num_leaves = sum([ch.is_leaf() for ch in self.tree.children(node_id)])
         if num_leaves > 0 and num_leaves < len(self.tree.children(node_id)) and \
@@ -519,6 +520,8 @@ class ShareTree:
             else:
                 caption_raw = ("This level of the sshare tree contains accounts and users.")
                 caption = textwrap.TextWrapper(width=output_width).fill(caption_raw)
+            accounts_to_color = tuple(accounts_to_color[-1])
+            accounts_to_color = ()
             table = self.create_table(columns,
                                       show_zero_usage=show_zero_usage,
                                       vertical_line=vertical_line,

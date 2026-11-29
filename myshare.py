@@ -49,8 +49,10 @@ if __name__ == "__main__":
                         help="only show the LevelFS values for the first level")
     parser.add_argument("-k", "--skip-accounts", type=str, default=None, metavar="ACCOUNTS",
                         help="comma-separated list of high-level accounts to skip")
+    only_help = ("only show results for this account when a user has multiple "
+                 "accounts (use the account name one level above the user level)")
     parser.add_argument("-o", "--only", type=str, default=None, metavar="ACCOUNT",
-                        help="only show results for this account when a user has multiple accounts")
+                        help=only_help)
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="show more details")
     args = parser.parse_args()
@@ -78,7 +80,7 @@ if __name__ == "__main__":
         """For offline development, run the command below:
            sshare -a -l -n -o Account,User,RawShares,NormShares,RawUsage,EffectvUsage,FairShare,LevelFS > sshare.txt
         """
-        with open("sshare_stellar.txt", "r", encoding="utf8") as fp:
+        with open("sshare_della.txt", "r", encoding="utf8") as fp:
             text = fp.read()
             mytree.get_raw_data(text)
     else:
@@ -113,7 +115,7 @@ if __name__ == "__main__":
     if args.shares:
         print(title_with_bars("  S H A R E S  "))
         for num_accounts_shown, path in enumerate(mytree.root_to_user_paths):
-            if args.only and f"{args.only} (--)" not in path:
+            if args.only and f"{args.only} (--)" != path[-2]:
                 continue
             if args.verbose:
                 print("INFO: The -v flag has no effect on -s or --shares.")
@@ -134,7 +136,7 @@ if __name__ == "__main__":
                                                  fields=fields_shares)
             print(table)
 
-            if mytree.num_accounts > 1 and num_accounts_shown + 1 < mytree.num_accounts:
+            if args.only is None and mytree.num_accounts > 1 and num_accounts_shown + 1 < mytree.num_accounts:
                 print("\n\n")
                 print("─" * c.WIDTH)
                 next_acc = "  N E X T    A C C O U N T  ".center(c.WIDTH, "─")
@@ -151,8 +153,6 @@ if __name__ == "__main__":
             print(title_with_bars("  U S A G E    B Y    A C C O U N T  "))
         else:
             print(title_with_bars("  U S A G E    B Y    U S E R  "))
-        if args.verbose:
-            print("INFO: The -v flag has no effect on -A <account>.")
         node_id = f"{args.account} (--)"
         if node_id in mytree.tree:
             # Since accounts have unique names, forming accounts_to_color in
@@ -191,15 +191,15 @@ if __name__ == "__main__":
     #############
     print(title_with_bars("  M Y    S H A R E  "))
     for num_accounts_shown, path in enumerate(mytree.root_to_user_paths):
-        if args.only and f"{args.only} (--)" not in path:
+        if args.only and f"{args.only} (--)" != path[-2]:
             continue
-        show_zero_usage_override = args.show_zero_usage
-        #if mytree.tree[path[-1]].data.raw_usage == "0" and not show_zero_usage_override:
-        #    show_zero_usage_override = True
         node_id = path[-1]
         node_id_top_level = mytree.get_top_level_node_id(path,
                                                          c.SKIP_ROOT_ACCOUNTS,
                                                          args.skip_accounts)
+        if node_id_top_level in path:
+            idx = path.index(node_id_top_level)
+            path_skip = path[idx:]
         mytree.draw_subtree(node_id_top_level, path, args.user)
         fs = mytree.tree[node_id].data.fair_share
         print(mytree.format_fairshare_line(fs))
@@ -226,58 +226,64 @@ if __name__ == "__main__":
                f'of {round(float(fs), 3)}. Your jobs must wait in the queue '
                'until they accumulate enough priority to run. Please see the attached '
                'file for additional details and '
-               f'a breakdown of "{accnt}" usage by individual user and research group.'
-               '\n\nSee the following webpage to understand how fairshare relates to job priority:'
-               '\nhttps://researchcomputing.princeton.edu/support/knowledge-base/job-priority\n')
+               f'a breakdown of "{accnt}" usage by individual user and research group.')
         print(msg)
 
         if args.concise:
             print("The table below shows the accounts sorted by LevelFS which is normalized")
             print("Shares divided by normalized Usage:\n")
-            accounts_to_color = tuple([p.split()[0] for p in path[:-1]])
+            accounts_to_color = tuple([p.split()[0] for p in path_skip[:-1]])
             fields_acc = ("Account", "Shares", "Usage", "LevelFS", "ActiveUsers")
             print(mytree.get_descendants_table(node_id=node_id_top_level,
                                                decimals=1,
                                                sort_by="LevelFS",
                                                user_to_color=args.user,
                                                accounts_to_color=accounts_to_color,
-                                               show_zero_usage=show_zero_usage_override,
+                                               show_zero_usage=args.show_zero_usage,
                                                output_width=c.WIDTH,
                                                fields=fields_acc))
         if not args.concise:
-            sr_account: str
-            for sr_account in c.SKIP_ROOT_ACCOUNTS:
-                nid = f"{sr_account} (--)"
-                if nid in path and mytree.tree.root in path:
-                    path.remove(mytree.tree.root)
-            accounts_to_color = tuple([p.split()[0] for p in path[:-1]])
+            # TODO also pass path and modify it (same for concise) may need path_mod
+            #      is original path is still needed
+            node_id_top_level = mytree.get_top_level_node_id(path,
+                                                             c.SKIP_ROOT_ACCOUNTS,
+                                                             args.skip_accounts)
+            if node_id_top_level in path:
+                idx = path.index(node_id_top_level)
+                path_skip = path[idx:]
+            accounts_to_color = tuple([p.split()[0] for p in path_skip[:-1]])
             print("\nThe tables below show the accounts sorted by LevelFS which is normalized")
             print("Shares divided by normalized Usage. Slurm sorts accounts by LevelFS when")
             print("determining the fairshare values of the individual users. Higher")
             print("LevelFS is better for job priority.\n")
-            for i, nid in enumerate(path[:-1]):
+            for i, nid in enumerate(path_skip[:-1]):
                 level2 = f"{term.bold}{nid.split()[0]}{term.normal}"
+                table = mytree.get_descendants_table(node_id=nid,
+                                                     decimals=1,
+                                                     tabbing=i,
+                                                     vertical_line=True,
+                                                     accounts_to_color=accounts_to_color,
+                                                     show_zero_usage=args.show_zero_usage,
+                                                     output_width=c.WIDTH,
+                                                     user_to_color=args.user)
+                if (nid != path_skip[-2] and path_skip[i + 1].split()[0] not in table) or \
+                   (nid == path_skip[-2] and args.user not in table):
+                    # account/user was excluded from table so try again showing zero usage
+                    table = mytree.get_descendants_table(node_id=nid,
+                                                         decimals=1,
+                                                         tabbing=i,
+                                                         vertical_line=True,
+                                                         accounts_to_color=accounts_to_color,
+                                                         show_zero_usage=True,
+                                                         output_width=c.WIDTH,
+                                                         user_to_color=args.user)
                 print(level2)
-                print(mytree.get_descendants_table(node_id=nid,
-                                                   decimals=1,
-                                                   tabbing=i,
-                                                   vertical_line=True,
-                                                   accounts_to_color=accounts_to_color,
-                                                   show_zero_usage=show_zero_usage_override,
-                                                   output_width=c.WIDTH,
-                                                   user_to_color=args.user), end="")
-                if i < len(path) - 2:
+                print(table, end="")
+                if i < len(path_skip) - 2:
                     print(f"{' ' * 5 * (i - 0)}│")
                     print(f"{' ' * 5 * (i - 0)}└────", end="")
             print("\n")
-            s = ("Fairshare is one of five contributions to job priority.\n\nAccounts with LevelFS > 1 have been under-served by Slurm. User within "
-                 "those accounts will receive a priority boost. Similarly, accounts with "
-                 "LevelFS < 1 will receive a priority penalty since they have been over-served. "
-                 "When all accounts are running the shares breakdown will "
-                 "reflect where the resources are allocated. The shares column "
-                 "reflects the limiting distribution or what to expect over long times. "
-                 "The good news for users in a department with 1 share or a small number of "
-                 "shares is that the contributing departments often run fewer jobs "
+            s = ("Fairshare is one of five contributions to job priority."
                  "for periods of time. Then the effective shares increases for everyone else.\n")
             print(textwrap.fill(s, width=c.WIDTH))
             print("More important than shares is your LevelFS Rank at level 2\n")
@@ -291,10 +297,14 @@ if __name__ == "__main__":
             j.explain()
             """
 
-        if mytree.num_accounts > 1 and num_accounts_shown + 1 < mytree.num_accounts:
+        if args.only is None and mytree.num_accounts > 1 and \
+           num_accounts_shown + 1 < mytree.num_accounts:
             print("\n\n")
             print(title_with_bars("  N E X T    A C C O U N T  "))
 
+        print("\nFor more information about job priority, queue times, and cluster shares:")
+        print(f"   {c.MORE_INFO_URL}")
+"""
     if not args.verbose:
         print("─" * c.WIDTH)
         print("For more details about your cluster share, run the following command:")
@@ -305,3 +315,4 @@ if __name__ == "__main__":
         print(f"    {c.MORE_INFO_URL}")
         print("\nTo see the users with the highest Usage, run this command:\n\n    $ myshare -A <account>")
         print("\nTo see the groups with the highest Usage, run this command:\n\n    $ myshare -A <account> -g")
+"""
