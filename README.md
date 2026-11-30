@@ -6,7 +6,7 @@
 
 - Python 3.12+
 - treelib 1.7.1+
-- blessed (optional)
+- blessed 1.20.0 (Not newer versions)
 
 Note: Do not use treelib 1.7.0 or you will encounter errors when trees are displayed.
 
