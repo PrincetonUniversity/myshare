@@ -4,10 +4,6 @@ WIDTH = 80
 # number of digits of precision to show
 FAIRSHARE_DIGITS = 3
 
-USAGE_DIGITS = 0
-SHARES_DIGITS = 0
-SHARES_PREC = 0
-
 # if this path is found for a given node then ignore root
 # otherwise level 1 of the tree is considered where slurm does the most important stuff
 # this is needed for computing department shares against a total
@@ -16,8 +12,6 @@ SHARES_PREC = 0
 # Use --skip=total,pli,ailab to override these config.py settings
 # Use --skip="" to not skip any accounts
 SKIP_ROOT_ACCOUNTS = ("total", "pli", "ailab-c", "ailab-p")
-#SKIP_ROOT_ACCOUNTS = ("total",)
-#SKIP_ROOT_ACCOUNTS = ()
 
 # if set then will be displayed at bottom of verbose output
 MORE_INFO_URL = "https://researchcomputing.princeton.edu/support/knowledge-base/job-priority"
@@ -38,7 +32,7 @@ CLUSTER_RENAMINGS = {"adroit": "Adroit",
                      "tiger": "Tiger"}
 
 # limit long tables to this number of rows
-NUM_ROWS_TABLE_TRUNCATION = 17
+NUM_ROWS_TABLE_TRUNCATION = 27
 
 SHOW_ZERO_USAGE = False
 

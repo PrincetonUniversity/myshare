@@ -4,7 +4,7 @@
 
 ## Requirements
 
-- Python 3.7+
+- Python 3.12+
 - treelib 1.7.1+
 - blessed (optional)
 
@@ -15,7 +15,7 @@ Note: Do not use treelib 1.7.0 or you will encounter errors when trees are displ
 ```
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-(.venv) $ pip3 install treelib blessed
+(.venv) $ pip3 install python=3.12 treelib blessed
 (.venv) $ git clone https://github.com/PrincetonUniversity/myshare
 ```
 
@@ -24,7 +24,7 @@ $ source .venv/bin/activate
 ```
 $ myshare                  # quick explanation of your queue times
 $ myshare -u <user>        # same as above but for a specific user
-$ myshare -v               # full explanation
 $ myshare -A <account>     # show top users under account
 $ myshare -A <account> -g  # same as above but grouped by sub-account
+$ myshare -h               # help menu
 ```

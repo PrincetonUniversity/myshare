@@ -60,7 +60,20 @@ if __name__ == "__main__":
         print("The -g flag can only be used when -A <account> is specified.")
         sys.exit(1)
 
+    # move to utilities (must execute full for loop to handle stellar and stellarai)
     cluster_name = get_cluster_name()
+    if args.verbose:
+        print(f"INFO: Raw cluster name is {cluster_name}")
+    cname = cluster_name
+    for cluster in c.CLUSTER_RENAMINGS:
+        if cluster_name.startswith(cluster):
+            cname = c.CLUSTER_RENAMINGS[cluster]
+    cluster_name = cname
+
+    if cluster_name == "Stellar":
+        print("The myshare command is not yet configured for the Stellar cluster. Exiting ...")
+        sys.exit(0)
+
     if args.verbose:
         print(f"INFO: Cluster name is {cluster_name}")
     if hasattr(c, "IGNORE_CLUSTERS"):
@@ -75,7 +88,7 @@ if __name__ == "__main__":
     term = Terminal()
     mytree = ShareTree()
 
-    use_cache_file = True
+    use_cache_file = False
     if use_cache_file:
         """For offline development, run the command below:
            sshare -a -l -n -o Account,User,RawShares,NormShares,RawUsage,EffectvUsage,FairShare,LevelFS > sshare.txt
@@ -94,6 +107,26 @@ if __name__ == "__main__":
 
     if c.REMOVE_ROOT_USER:
         mytree.remove_root_user(args.verbose)
+    if cluster_name == "Della":
+        num_before = len(mytree.root_to_user_paths)
+        _ = mytree.tree.remove_subtree("ailab (--)")
+        _ = mytree.tree.remove_subtree("pli (--)")
+        _ = mytree.tree.remove_subtree("pli-p (--)")
+        _ = mytree.tree.remove_subtree("pli-c (--)")
+        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "ailab (--)" not in "".join(path)]
+        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "pli (--)" not in "".join(path)]
+        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "pli-c (--)" not in "".join(path)]
+        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "pli-p (--)" not in "".join(path)]
+        mytree.num_accounts = len(mytree.root_to_user_paths)
+        if num_before - mytree.num_accounts:
+            print("INFO: Temporarily ignoring PLI and AILAB accounts")
+    if cluster_name == "Tiger":
+        num_before = len(mytree.root_to_user_paths)
+        _ = mytree.tree.remove_subtree("cimes (--)")
+        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "cimes (--)" not in "".join(path)]
+        mytree.num_accounts = len(mytree.root_to_user_paths)
+        if num_before - mytree.num_accounts:
+            print("INFO: Temporarily ignoring CIMES accounts")
     if args.tree:
         print(mytree.print_tree())
         sys.exit(0)
@@ -218,18 +251,15 @@ if __name__ == "__main__":
         one_level_down_nid = path[one_level_down_idx]
         levelfs = float(mytree.tree[one_level_down_nid].data.level_fs)
         inverse_levelfs = round(1/levelfs, 1) if levelfs > 0 else 0
-        cname = cluster_name
         only_switch = " only " if pct_fmt < 10 else " "
-        if cluster_name in c.CLUSTER_RENAMINGS:
-            cname = c.CLUSTER_RENAMINGS[cluster_name]
 
         if round(float(fs), 3) > 0.75:
             msg = (f'Note that the "{accnt}" account holds {shares_accnt} of the {shares_total} shares '
-                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'on {cluster_name}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
                    f'when the cluster is fully utilized.')
         elif round(float(fs), 3) > 0.50:
             msg = (f'Note that the "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
-                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'on {cluster_name}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
                    f'when the cluster is fully utilized.')
             if inverse_levelfs > 1:
                 msg += (f' However, "{accnt}" is currently over-served by a factor of '
@@ -238,7 +268,7 @@ if __name__ == "__main__":
         elif round(float(fs), 3) > 0.25:
             somewhat = " somewhat " if 0.4 <= float(fs) < 0.5 else " "
             msg = (f'The "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
-                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'on {cluster_name}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
                    f'when the cluster is fully utilized.')
             if inverse_levelfs > 1:
                 msg += (f' However, "{accnt}" is currently '
@@ -247,7 +277,7 @@ if __name__ == "__main__":
             msg += ' Your jobs must wait in the queue until they accumulate enough priority to run.'
         else:
             msg = (f'The "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
-                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'on {cluster_name}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
                    f'when the cluster is fully utilized.')
             if inverse_levelfs > 1:
                 msg += (f' However, "{accnt}" is currently '
