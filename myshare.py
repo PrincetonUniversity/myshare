@@ -26,6 +26,7 @@ try:
 except ModuleNotFoundError:
     blessed_is_available = False
 
+os.environ["TERM_PROGRAM"] = "Apple_Terminal"
 
 if __name__ == "__main__":
 
