@@ -26,6 +26,7 @@ try:
 except ModuleNotFoundError:
     blessed_is_available = False
 
+os.environ["TERM_PROGRAM"] = "Apple_Terminal"
 
 if __name__ == "__main__":
 
@@ -371,4 +372,4 @@ if __name__ == "__main__":
     print()
     print(textwrap.fill(msg, width=c.WIDTH))
     print()
-    print(f"    {c.MORE_INFO_URL}")
+    print(f"    {c.MORE_INFO_URL}\n")
