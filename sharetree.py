@@ -775,18 +775,21 @@ class ShareTree:
         rank, pct, direction = self.fairshare_rank(fs_str)
         wrapper = textwrap.TextWrapper(width=c.WIDTH)
         fs = float(fs_str)
-        if fs >= 0.75:
-            msg = (f"Good news! Your fairshare "
+        if fs > 0.75:
+            msg = ("Good news! Your fairshare "
                    f"rank is {rank} users which puts you in the {direction} {pct} percentile. "
-                  "You should expect relatively short queue times for small to intermediate size jobs.")
-        elif fs >= 0.25 and fs < 0.75:
-            msg = (f"Your fairshare rank is {rank} users which puts you in the {direction} {pct} percentile. "
-                   "You should expect intermediate to long queue times.")
-        elif fs >= 0.0 and fs < 0.25:
+                   "You should expect relatively short queue times for small to intermediate size jobs.")
+        elif fs > 0.5:
+            msg = (f"Your fairshare rank is {rank} users which puts you in the {direction} {pct} "
+                   "percentile. You should expect queue times of moderate length.")
+        elif fs > 0.25:
+            msg = (f"Your fairshare "
+                   f"rank is {rank} users which puts you in the {direction} {pct} percentile. You should expect "
+                   "long queue times.")
+        else:
             msg = (f"Bad news! Your fairshare "
                    f"rank is {rank} users which puts you in the {direction} {pct} percentile. You should expect "
                    "long queue times.")
-        # Fairshare varies between 0 to 1. The larger the value the larger the contribution to job priority
         return wrapper.fill(msg)
 
 

@@ -31,6 +31,12 @@ REMOVE_ROOT_USER = True
 # list of cluster names to ignore (should this be cluster: top-level account pair?)
 IGNORE_CLUSTERS = ()
 
+CLUSTER_RENAMINGS = {"adroit": "Adroit",
+                     "della": "Della",
+                     "stellar": "Stellar",
+                     "stellarai": "StellarAI",
+                     "tiger": "Tiger"}
+
 # limit long tables to this number of rows
 NUM_ROWS_TABLE_TRUNCATION = 17
 

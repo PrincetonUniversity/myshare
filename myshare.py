@@ -42,11 +42,11 @@ if __name__ == "__main__":
     parser.add_argument("-s", "--shares", action="store_true",
                         help="show high-level accounts sorted by shares")
     parser.add_argument("-a", "--show-all-rows", action="store_true",
-                        help="show all rows of table by disabling row truncation")
+                        help="show all rows of the table by disabling row truncation")
     parser.add_argument("-z", "--show-zero-usage", action="store_true",
                         help="show users and accounts with zero usage")
     parser.add_argument("-c", "--concise", action="store_true",
-                        help="only show the LevelFS values for the first level")
+                        help="only show the top-level table")
     parser.add_argument("-k", "--skip-accounts", type=str, default=None, metavar="ACCOUNTS",
                         help="comma-separated list of high-level accounts to skip")
     only_help = ("only show results for this account when a user has multiple "
@@ -80,7 +80,7 @@ if __name__ == "__main__":
         """For offline development, run the command below:
            sshare -a -l -n -o Account,User,RawShares,NormShares,RawUsage,EffectvUsage,FairShare,LevelFS > sshare.txt
         """
-        with open("sshare_della.txt", "r", encoding="utf8") as fp:
+        with open("sshare_tiger.txt", "r", encoding="utf8") as fp:
             text = fp.read()
             mytree.get_raw_data(text)
     else:
@@ -206,7 +206,7 @@ if __name__ == "__main__":
         print()
         print(mytree.explain(fs))
         top_level_shares = mytree.get_top_level_shares(node_id_top_level, path)
-        print(f"Top-level shares: {top_level_shares}")
+        #print(f"Top-level shares: {top_level_shares}")
         print()
 
         accnt = node_id_top_level.split()[0]
@@ -218,33 +218,63 @@ if __name__ == "__main__":
         one_level_down_nid = path[one_level_down_idx]
         levelfs = float(mytree.tree[one_level_down_nid].data.level_fs)
         inverse_levelfs = round(1/levelfs, 1) if levelfs > 0 else 0
-        somewhat = " somewhat " if 0.4 <= float(fs) < 0.5 else " "
-        msg = (f'The "{accnt}" account holds only {shares_accnt} of the {shares_total} shares '
-               f'on Della. This corresponds to an expected usage of {pct_fmt}% '
-               f'when the cluster is fully utilized. However, "{accnt}" is currently '
-               f'over-served by a factor of {inverse_levelfs}, resulting in your{somewhat}low fairshare value '
-               f'of {round(float(fs), 3)}. Your jobs must wait in the queue '
-               'until they accumulate enough priority to run. Please see the attached '
-               'file for additional details and '
-               f'a breakdown of "{accnt}" usage by individual user and research group.')
-        print(msg)
+        cname = cluster_name
+        only_switch = " only " if pct_fmt < 10 else " "
+        if cluster_name in c.CLUSTER_RENAMINGS:
+            cname = c.CLUSTER_RENAMINGS[cluster_name]
+
+        if round(float(fs), 3) > 0.75:
+            msg = (f'Note that the "{accnt}" account holds {shares_accnt} of the {shares_total} shares '
+                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'when the cluster is fully utilized.')
+        elif round(float(fs), 3) > 0.50:
+            msg = (f'Note that the "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
+                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'when the cluster is fully utilized.')
+            if inverse_levelfs > 1:
+                msg += (f' However, "{accnt}" is currently over-served by a factor of '
+                        f'{inverse_levelfs}.')
+            msg += ' Your jobs must wait in the queue until they accumulate enough priority to run.'
+        elif round(float(fs), 3) > 0.25:
+            somewhat = " somewhat " if 0.4 <= float(fs) < 0.5 else " "
+            msg = (f'The "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
+                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'when the cluster is fully utilized.')
+            if inverse_levelfs > 1:
+                msg += (f' However, "{accnt}" is currently '
+                        f'over-served by a factor of {inverse_levelfs}, resulting in your{somewhat}low fairshare value '
+                        f'of {round(float(fs), 3)}.')
+            msg += ' Your jobs must wait in the queue until they accumulate enough priority to run.'
+        else:
+            msg = (f'The "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
+                   f'on {cname}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
+                   f'when the cluster is fully utilized.')
+            if inverse_levelfs > 1:
+                msg += (f' However, "{accnt}" is currently '
+                   f'over-served by a factor of {inverse_levelfs}, resulting in your low fairshare value '
+                   f'of {round(float(fs), 3)}.')
+            msg += ' Your jobs must wait in the queue until they accumulate enough priority to run.'
+        wrapper = textwrap.TextWrapper(width=c.WIDTH)
+        print(wrapper.fill(msg))
 
         if args.concise:
-            print("The table below shows the accounts sorted by LevelFS which is normalized")
+            print()
+            print("The table below (\u2193) shows the accounts sorted by LevelFS which is normalized")
             print("Shares divided by normalized Usage:\n")
             accounts_to_color = tuple([p.split()[0] for p in path_skip[:-1]])
             fields_acc = ("Account", "Shares", "Usage", "LevelFS", "ActiveUsers")
-            print(mytree.get_descendants_table(node_id=node_id_top_level,
-                                               decimals=1,
-                                               sort_by="LevelFS",
-                                               user_to_color=args.user,
-                                               accounts_to_color=accounts_to_color,
-                                               show_zero_usage=args.show_zero_usage,
-                                               output_width=c.WIDTH,
-                                               fields=fields_acc))
+            table = mytree.get_descendants_table(node_id=node_id_top_level,
+                                                 decimals=1,
+                                                 sort_by="LevelFS",
+                                                 user_to_color=args.user,
+                                                 accounts_to_color=accounts_to_color,
+                                                 show_zero_usage=args.show_zero_usage,
+                                                 output_width=c.WIDTH,
+                                                 fields=fields_acc)
+            print(table)
+
         if not args.concise:
-            # TODO also pass path and modify it (same for concise) may need path_mod
-            #      is original path is still needed
+            # TODO also pass path to the func below and modify it (same for concise)
             node_id_top_level = mytree.get_top_level_node_id(path,
                                                              c.SKIP_ROOT_ACCOUNTS,
                                                              args.skip_accounts)
@@ -252,10 +282,15 @@ if __name__ == "__main__":
                 idx = path.index(node_id_top_level)
                 path_skip = path[idx:]
             accounts_to_color = tuple([p.split()[0] for p in path_skip[:-1]])
-            print("\nThe tables below show the accounts sorted by LevelFS which is normalized")
-            print("Shares divided by normalized Usage. Slurm sorts accounts by LevelFS when")
-            print("determining the fairshare values of the individual users. Higher")
-            print("LevelFS is better for job priority.\n")
+            msg = ("The tables below (\u2193) show the hierarchy of accounts. Each "
+                   "table is sorted by LevelFS which is normalized Shares divided "
+                   "by normalized Usage. Slurm sorts accounts by LevelFS before "
+                   "assigning Fairshare values to the individual users. Higher "
+                   "LevelFS is better for job priority.")
+            wrapper = textwrap.TextWrapper(width=c.WIDTH)
+            print()
+            print(wrapper.fill(msg))
+            print()
             for i, nid in enumerate(path_skip[:-1]):
                 level2 = f"{term.bold}{nid.split()[0]}{term.normal}"
                 table = mytree.get_descendants_table(node_id=nid,
@@ -282,11 +317,7 @@ if __name__ == "__main__":
                 if i < len(path_skip) - 2:
                     print(f"{' ' * 5 * (i - 0)}│")
                     print(f"{' ' * 5 * (i - 0)}└────", end="")
-            print("\n")
-            s = ("Fairshare is one of five contributions to job priority."
-                 "for periods of time. Then the effective shares increases for everyone else.\n")
-            print(textwrap.fill(s, width=c.WIDTH))
-            print("More important than shares is your LevelFS Rank at level 2\n")
+
             j = SingleJobBreakdown(args.user, fs)
             """
             j.get_job_data()
@@ -302,17 +333,12 @@ if __name__ == "__main__":
             print("\n\n")
             print(title_with_bars("  N E X T    A C C O U N T  "))
 
-        print("\nFor more information about job priority, queue times, and cluster shares:")
-        print(f"   {c.MORE_INFO_URL}")
-"""
-    if not args.verbose:
-        print("─" * c.WIDTH)
-        print("For more details about your cluster share, run the following command:")
+    msg = ("Fairshare is one of multiple factors that determine the priority "
+           "of a job. To learn more about job priority, queue times, and "
+           "cluster shares, please see this KB page:")
+    if not args.concise:
         print()
-        print("    $ myshare -v | less")
-    if args.verbose:
-        print("\nFor more information about job priority, making a financial contribution\nto the cluster, additional GPUs at Princeton:")
-        print(f"    {c.MORE_INFO_URL}")
-        print("\nTo see the users with the highest Usage, run this command:\n\n    $ myshare -A <account>")
-        print("\nTo see the groups with the highest Usage, run this command:\n\n    $ myshare -A <account> -g")
-"""
+    print()
+    print(textwrap.fill(msg, width=c.WIDTH))
+    print()
+    print(f"    {c.MORE_INFO_URL}")
