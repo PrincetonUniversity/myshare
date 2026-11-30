@@ -1,5 +1,3 @@
-#!/scratch/jdh4/envs/tree-env/bin/python3
-
 """Leading spaces in each line of the output of sshare are used to determine
    the level of the tree.
 

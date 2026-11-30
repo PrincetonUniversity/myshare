@@ -8,7 +8,7 @@
 - treelib 1.7.1+
 - blessed 1.20.0 (or up to 1.30.0)
 
-Note: Do not use treelib 1.7.0 or you will encounter errors when trees are displayed. Do not use versions of blessed beyond 1.30.0 or some terminals will encounter escape sequence leaks.
+Note: Do not use treelib 1.7.0 or you will encounter errors when trees are displayed. Do not use versions of blessed beyond 1.30.0 or certain terminals will encounter escape sequence leaks.
 
 ## Installation
 
