@@ -516,79 +516,9 @@
 
 
 <h1 id="what-is-myshare">What is myshare?</h1>
-<p><code>myshare</code> is a free and open-source tool that wraps Slurm <code>sshare</code> to explain queue times in plain language. It was released in 2026 under the GNU GPL v2 license. Visit the <a href="https://github.com/PrincetonUniversity/myshare">myshare GitHub repository</a>.</p>
+<p><code>myshare</code> is a free and open-source tool that wraps Slurm <code>sshare</code> to explain queue times in plain language. It was released in 202X under the GNU GPL v2 license. Visit the <a href="https://github.com/PrincetonUniversity/myshare">myshare GitHub repository</a>.</p>
 <p>Below is sample output:</p>
 <div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$ myshare
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>────────────────────────────────────────────────────────────────────────────────
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>                          Why Aren't My Jobs Running?  
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>────────────────────────────────────────────────────────────────────────────────
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>root
-</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>└── total
-</span><span id="__span-0-7"><a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    └── cses (LevelFS: 0, LevelFS Rank: 43/43)
-</span><span id="__span-0-8"><a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        └── jdh4 (LevelFS: 0.06, LevelFS Rank: 82/83)
-</span><span id="__span-0-9"><a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
-</span><span id="__span-0-10"><a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>                               Fairshare: 0.0796
-</span><span id="__span-0-11"><a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-</span><span id="__span-0-12"><a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>Bad news! Your fairshare rank is 4903 of 5327 users which puts you in the bottom
-</span><span id="__span-0-13"><a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>8th percentile. You should expect long queue times.
-</span><span id="__span-0-14"><a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>
-</span><span id="__span-0-15"><a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>The table below shows the accounts sorted by LevelFS which is normalized
-</span><span id="__span-0-16"><a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>Shares divided by normalized Usage:
-</span><span id="__span-0-17"><a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>
-</span><span id="__span-0-18"><a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>        Account        Shares             Usage             LevelFS         Fairshare      ActiveUsers
-</span><span id="__span-0-19"><a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>     ─────────────────────────────────────────────────────────────────────────────────────────────────
-</span><span id="__span-0-20"><a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a> 1      andlinger      1  (0.0%)             0  (0.0%)   infinity       [0.9996, 0.9996]             0
-</span><span id="__span-0-21"><a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a> 2            ias      1  (0.0%)             0  (0.0%)   infinity       [0.9996, 0.9996]             0
-</span><span id="__span-0-22"><a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a> 3            nes      1  (0.0%)             0  (0.0%)   infinity       [0.9996, 0.9996]             0
-</span><span id="__span-0-23"><a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a> 4           pcts      1  (0.0%)             0  (0.0%)   infinity       [0.9996, 0.9996]             0
-</span><span id="__span-0-24"><a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a> 5        complit      1  (0.0%)             0  (0.0%)   2.81e+12       [0.9968, 0.9976]             0
-</span><span id="__span-0-25"><a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a> 6   architecture      1  (0.0%)        352482  (0.0%)         37       [0.9959, 0.9966]             4
-</span><span id="__span-0-26"><a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a> 7        history      1  (0.0%)        906426  (0.0%)         14       [0.9878, 0.9957]             3
-</span><span id="__span-0-27"><a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a> 8            eas      1  (0.0%)        984532  (0.0%)         13       [0.9876, 0.9876]             1
-</span><span id="__span-0-28"><a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a> 9            shs   2112 (21.4%)    2965678848  (2.3%)          9       [0.9827, 0.9874]            24
-</span><span id="__span-0-29"><a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>10       subotnik   1728 (17.5%)    2452948311  (1.9%)          9       [0.9788, 0.9825]            15
-</span><span id="__span-0-30"><a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>11        jenkins    768  (7.8%)    5851521671  (4.6%)          1.7     [0.9660, 0.9786]            36
-</span><span id="__span-0-31"><a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>12            pni    576  (5.8%)    6955590404  (5.4%)          1.1     [0.8881, 0.9658]           154
-</span><span id="__span-0-32"><a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>13           math      1  (0.0%)      14003795  (0.0%)          0.9     [0.8870, 0.8879]             3
-</span><span id="__span-0-33"><a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>14       politics     14  (0.1%)     201902624  (0.2%)          0.9     [0.8677, 0.8868]            28
-</span><span id="__span-0-34"><a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>15            cbe   1344 (13.6%)   20013357641 (15.7%)          0.9     [0.8234, 0.8675]           103
-</span><span id="__span-0-35"><a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>16        physics   1024 (10.4%)   15901187763 (12.4%)          0.8     [0.7509, 0.8232]           116
-</span><span id="__span-0-36"><a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>17           orfe    160  (1.6%)    2747967621  (2.2%)          0.8     [0.7319, 0.7507]            46
-</span><span id="__span-0-37"><a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>18     psychology    192  (1.9%)    3345713891  (2.6%)          0.7     [0.7100, 0.7317]            50
-</span><span id="__span-0-38"><a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>19           chem    960  (9.7%)   20015127039 (15.7%)          0.6     [0.6471, 0.7098]           128
-</span><span id="__span-0-39"><a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>20             ee    253  (2.6%)    7907078108  (6.2%)          0.4     [0.5545, 0.6469]           232
-</span><span id="__span-0-40"><a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>21           ddss      1  (0.0%)      33204746  (0.0%)          0.4     [0.5532, 0.5543]             4
-</span><span id="__span-0-41"><a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>22            rse      1  (0.0%)      36455567  (0.0%)          0.4     [0.5440, 0.5530]            11
-</span><span id="__span-0-42"><a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>23       genomics    576  (5.8%)   21840053313 (17.1%)          0.3     [0.4963, 0.5438]           109
-</span><span id="__span-0-43"><a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>24            cdh      1  (0.0%)      43991966  (0.0%)          0.3     [0.4946, 0.4962]             2
-</span><span id="__span-0-44"><a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>25       classics      1  (0.0%)      45061863  (0.0%)          0.3     [0.4933, 0.4945]             4
-</span><span id="__span-0-45"><a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a>26           spia     15  (0.2%)     726251352  (0.6%)          0.3     [0.4689, 0.4931]            53
-</span><span id="__span-0-46"><a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>27            eeb     50  (0.5%)    2869022959  (2.2%)          0.2     [0.4308, 0.4687]            59
-</span><span id="__span-0-47"><a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>28          music      1  (0.0%)      59871052  (0.0%)          0.2     [0.4288, 0.4306]             3
-</span><span id="__span-0-48"><a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>29            geo      6  (0.1%)     493387636  (0.4%)          0.2     [0.4062, 0.4286]            35
-</span><span id="__span-0-49"><a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>30            cee     16  (0.2%)    1405402362  (1.1%)          0.1     [0.3726, 0.4060]            71
-</span><span id="__span-0-50"><a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>31         molbio     20  (0.2%)    1761020832  (1.4%)          0.1     [0.3156, 0.3724]           100
-</span><span id="__span-0-51"><a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>32     philosophy      1  (0.0%)      96000226  (0.1%)          0.1     [0.3131, 0.3154]             7
-</span><span id="__span-0-52"><a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>33          astro     11  (0.1%)    1327738144  (1.0%)          0.1     [0.2859, 0.3129]            56
-</span><span id="__span-0-53"><a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>34     humanities      1  (0.0%)     133259646  (0.1%)          0.1     [0.2848, 0.2857]             4
-</span><span id="__span-0-54"><a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>35            aos      1  (0.0%)     155402815  (0.1%)          0.08    [0.2812, 0.2846]             6
-</span><span id="__span-0-55"><a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>36         bioeng      1  (0.0%)     282855685  (0.2%)          0.05    [0.2805, 0.2810]             4
-</span><span id="__span-0-56"><a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>37          socio      1  (0.0%)     518488255  (0.4%)          0.03    [0.2666, 0.2803]            35
-</span><span id="__span-0-57"><a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>38           pacm      1  (0.0%)     520719363  (0.4%)          0.02    [0.2630, 0.2664]            15
-</span><span id="__span-0-58"><a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>39            mae      4  (0.0%)    2102082439  (1.6%)          0.02    [0.2185, 0.2628]            83
-</span><span id="__span-0-59"><a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>40           pppl      1  (0.0%)     755232046  (0.6%)          0.02    [0.2101, 0.2183]             8
-</span><span id="__span-0-60"><a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>41           econ      1  (0.0%)     790028078  (0.6%)          0.02    [0.1939, 0.2099]            23
-</span><span id="__span-0-61"><a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>42             cs      1  (0.0%)    3384038662  (2.6%)          0.004   [0.0950, 0.1937]           224
-</span><span id="__span-0-62"><a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>43           cses      0  (0.0%)       1757393  (0.0%)          0       [0.0794, 0.0948]            15
-</span><span id="__span-0-63"><a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>
-</span><span id="__span-0-64"><a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>  In the table above, the minimum and maximum Fairshare values of the users within
-</span><span id="__span-0-65"><a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>  each account are shown. Fairshare values are assigned in segments. The users
-</span><span id="__span-0-66"><a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>  within the account with the highest LevelFS are assigned the highest Fairshare
-</span><span id="__span-0-67"><a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>  values. The higher your Fairshare, the shorter your queue time.
-</span><span id="__span-0-68"><a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>
-</span><span id="__span-0-69"><a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>────────────────────────────────────────────────────────────────────────────────
-</span><span id="__span-0-70"><a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>For more details about your cluster share, run the following command:
-</span><span id="__span-0-71"><a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>    $ stree -v | less
 </span></code></pre></div>
 
 
