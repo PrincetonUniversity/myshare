@@ -4,17 +4,20 @@
 
 - Python 3.12+
 - treelib 1.7.1+
-- blessed (optional)
+- blessed 1.20.0 (or up to 1.30.0)
 
-!!! note "Treelib Version"
+!!! note "treelib Version"
     Do not use treelib 1.7.0 or you will encounter errors when trees are displayed.
+
+!!! note "blessed Version"
+    Do not use version of blessed after 1.30.0 since XTGETTCAP queries were introduced which lead to terminal leaks. If one must use a new version then should set the environment variable TERM_PROGRAM to Apple_Terminal.
 
 ### Installation
 
 ```
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-(.venv) $ pip3 install python==3.12 treelib blessed
+(.venv) $ pip3 install python==3.12 treelib==1.8.0 blessed==1.20.0
 (.venv) $ git clone https://github.com/PrincetonUniversity/myshare
 (.venv) $ python3 myshare.py
 ```

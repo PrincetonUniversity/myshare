@@ -6,16 +6,16 @@
 
 - Python 3.12+
 - treelib 1.7.1+
-- blessed (optional)
+- blessed 1.20.0 (or up to 1.30.0)
 
-Note: Do not use treelib 1.7.0 or you will encounter errors when trees are displayed.
+Note: Do not use treelib 1.7.0 or you will encounter errors when trees are displayed. Do not use versions of blessed beyond 1.30.0 or some terminals will encounter escape sequence leaks.
 
 ## Installation
 
 ```
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-(.venv) $ pip3 install python=3.12 treelib blessed
+(.venv) $ pip3 install python==3.12 treelib==1.8.0 blessed==1.20.0
 (.venv) $ git clone https://github.com/PrincetonUniversity/myshare
 ```
 
