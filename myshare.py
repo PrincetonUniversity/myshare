@@ -26,8 +26,6 @@ try:
 except ModuleNotFoundError:
     blessed_is_available = False
 
-os.environ["TERM_PROGRAM"] = "Apple_Terminal"
-
 if __name__ == "__main__":
 
     d = "myshare explains Slurm queue times and shows usage by user and account"
@@ -86,6 +84,9 @@ if __name__ == "__main__":
                 print(f"INFO: This command is not available on the {ignore} cluster.")
                 sys.exit(0)
 
+    if sys.stdout.isatty() and os.getenv("TERM_PROGRAM") is None:
+        os.environ["TERM_PROGRAM"] = "Apple_Terminal"
+      
     term = Terminal()
     mytree = ShareTree()
 
