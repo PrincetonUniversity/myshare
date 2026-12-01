@@ -230,13 +230,12 @@ if __name__ == "__main__":
             print(mytree.explain(fs))
         else:
             msg = ('All Stellar users are organized under a single '
-                   'account hierarchy tree. However, the "cimes", "pppl" and "pu" '
-                   'accounts each have dedicated compute nodes so '
+                   'account hierarchy tree. However, the "cimes", "pppl", and "pu" '
+                   'accounts each have dedicated compute nodes, so '
                    'differences in Fairshare values between these accounts are not '
                    'relevant. The "cimes" account (not shown) is typically '
-                   'assigned Fairshares values between [0.75, 1.00].')
-            wrapper = textwrap.TextWrapper(width=c.WIDTH)
-            print(textwrap.fill(msg), end="")
+                   'assigned Fairshare values between [0.75, 1.00].')
+            print(textwrap.fill(msg, width=c.WIDTH), end="")
         top_level_shares = mytree.get_top_level_shares(node_id_top_level, path)
         #print(f"Top-level shares: {top_level_shares}")
         print()
