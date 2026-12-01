@@ -14,6 +14,7 @@ try:
 except ModuleNotFoundError:
     blessed_is_available = False
 
+
 if __name__ == "__main__":
 
     d = "myshare explains Slurm queue times and shows usage by user and account"
@@ -40,6 +41,8 @@ if __name__ == "__main__":
                  "accounts (use the account name one level above the user level)")
     parser.add_argument("-o", "--only", type=str, default=None, metavar="ACCOUNT",
                         help=only_help)
+    parser.add_argument("-e", "--expert", action="store_true",
+                        help="run in expert mode with the full tree (no subtrees removed)")
     parser.add_argument("-v", "--verbose", action="store_true",
                         help="show more details")
     args = parser.parse_args()
@@ -56,9 +59,9 @@ if __name__ == "__main__":
         if cluster_name.startswith(cluster):
             cname = c.CLUSTER_RENAMINGS[cluster]
     cluster_name = cname
-
     if args.verbose:
         print(f"INFO: Cluster name is {cluster_name}")
+
     if hasattr(c, "IGNORE_CLUSTERS"):
         if isinstance(c.IGNORE_CLUSTERS, str):
             c.IGNORE_CLUSTERS = tuple(c.IGNORE_CLUSTERS)
@@ -90,7 +93,7 @@ if __name__ == "__main__":
 
     if c.REMOVE_ROOT_USER:
         mytree.remove_root_user(args.verbose)
-    if cluster_name == "Della":
+    if cluster_name == "Della" and not args.expert:
         num_before = len(mytree.root_to_user_paths)
         _ = mytree.tree.remove_subtree("ailab (--)")
         _ = mytree.tree.remove_subtree("pli (--)")
@@ -103,14 +106,14 @@ if __name__ == "__main__":
         mytree.num_accounts = len(mytree.root_to_user_paths)
         if num_before - mytree.num_accounts:
             print("INFO: myshare currently skips PLI and AILAB accounts")
-    elif cluster_name == "Stellar":
+    elif cluster_name == "Stellar" and not args.expert:
         num_before = len(mytree.root_to_user_paths)
         _ = mytree.tree.remove_subtree("cimes (--)")
         mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "cimes (--)" not in "".join(path)]
         mytree.num_accounts = len(mytree.root_to_user_paths)
         if num_before - mytree.num_accounts:
             print("INFO: myshare currently skips CIMES accounts")
-    elif cluster_name == "Tiger":
+    elif cluster_name == "Tiger" and not args.expert:
         num_before = len(mytree.root_to_user_paths)
         _ = mytree.tree.remove_subtree("cimes (--)")
         mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "cimes (--)" not in "".join(path)]
@@ -158,7 +161,8 @@ if __name__ == "__main__":
                                                  output_width=c.WIDTH,
                                                  fields=fields_shares)
             print(table)
-            if args.only is None and mytree.num_accounts > 1 and num_accounts_shown + 1 < mytree.num_accounts:
+            if args.only is None and mytree.num_accounts > 1 and \
+               num_accounts_shown + 1 < mytree.num_accounts:
                 print("\n\n")
                 print("─" * c.WIDTH)
                 next_acc = "  N E X T    A C C O U N T  ".center(c.WIDTH, "─")
@@ -226,7 +230,7 @@ if __name__ == "__main__":
         fs = mytree.tree[node_id].data.fair_share
         print(mytree.format_fairshare_line(fs))
         print()
-        if cluster_name != "Stellar":
+        if cluster_name != "Stellar" or args.expert:
             print(mytree.explain(fs))
         else:
             msg = ('All Stellar users are organized under a single '
@@ -283,7 +287,7 @@ if __name__ == "__main__":
                    f'of {round(float(fs), 3)}.')
             msg += ' Your jobs must wait in the queue until they accumulate enough priority to run.'
         wrapper = textwrap.TextWrapper(width=c.WIDTH)
-        if cluster_name != "Stellar":
+        if cluster_name != "Stellar" or args.expert:
             print(wrapper.fill(msg))
 
         if args.concise:
