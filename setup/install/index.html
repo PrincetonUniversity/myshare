@@ -624,11 +624,12 @@
 <p>Do not use version of blessed after 1.30.0 since XTGETTCAP queries were introduced which lead to terminal leaks. If one must use a new version then should set the environment variable TERM_PROGRAM to Apple_Terminal.</p>
 </div>
 <h3 id="installation">Installation</h3>
-<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$ python3 -m venv .venv
-</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>$ source .venv/bin/activate
-</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>(.venv) $ pip3 install python==3.12 treelib==1.8.0 blessed==1.20.0
-</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>(.venv) $ git clone https://github.com/PrincetonUniversity/myshare
-</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>(.venv) $ python3 myshare.py
+<div class="language-text highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>$ python3 --version  # 3.12+
+</span><span id="__span-0-2"><a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>$ python3 -m venv .venv
+</span><span id="__span-0-3"><a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>$ source .venv/bin/activate
+</span><span id="__span-0-4"><a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>(.venv) $ pip3 install treelib==1.8.0 blessed==1.20.0
+</span><span id="__span-0-5"><a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>(.venv) $ git clone https://github.com/PrincetonUniversity/myshare
+</span><span id="__span-0-6"><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>(.venv) $ python3 myshare.py
 </span></code></pre></div>
 <p>Other projects
        https://github.com/molgenis/cluster-utils
@@ -636,6 +637,11 @@
        https://hpc-docs.uni.lu/slurm/fairsharing/</p>
 <div class="language-text highlight"><pre><span></span><code>   Box-drawing characters are used in the output.
 </code></pre></div>
+<p>Leading spaces in each line of the output of sshare are used to determine
+   the level of the tree.</p>
+<p>Note that andlinger has users at level 5 in the tree.</p>
+<p>from sharetree import ShareTree
+   mytree = ShareTree(); mytree.get_raw_data(); mytree.parse()</p>
 
 
 
@@ -705,7 +711,7 @@
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      &copy;2026 Princeton University. All rights reserved.
+      &copy;2027 Princeton University. All rights reserved.
     </div>
   
   
