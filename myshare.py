@@ -1,13 +1,3 @@
-"""Leading spaces in each line of the output of sshare are used to determine
-   the level of the tree.
-
-   Note that andlinger has users at level 5 in the tree.
-
-   from sharetree import ShareTree
-   mytree = ShareTree(); mytree.get_raw_data(); mytree.parse()
-"""
-
-
 import argparse
 import os
 import sys
@@ -15,7 +5,7 @@ import textwrap
 
 import config as c
 from sharetree import ShareTree, ShareTreeError
-from single_job import SingleJobBreakdown
+#from single_job import SingleJobBreakdown
 from utilities import get_cluster_name, title_with_bars
 
 try:
@@ -67,10 +57,6 @@ if __name__ == "__main__":
             cname = c.CLUSTER_RENAMINGS[cluster]
     cluster_name = cname
 
-    if cluster_name == "Stellar":
-        print("The myshare command is not yet configured for the Stellar cluster. Exiting ...")
-        sys.exit(0)
-
     if args.verbose:
         print(f"INFO: Cluster name is {cluster_name}")
     if hasattr(c, "IGNORE_CLUSTERS"):
@@ -111,19 +97,26 @@ if __name__ == "__main__":
         _ = mytree.tree.remove_subtree("pli-p (--)")
         _ = mytree.tree.remove_subtree("pli-c (--)")
         mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "ailab (--)" not in "".join(path)]
-        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "pli (--)" not in "".join(path)]
+        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "pli (--)"   not in "".join(path)]
         mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "pli-c (--)" not in "".join(path)]
         mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "pli-p (--)" not in "".join(path)]
         mytree.num_accounts = len(mytree.root_to_user_paths)
         if num_before - mytree.num_accounts:
-            print("INFO: Temporarily ignoring PLI and AILAB accounts")
-    if cluster_name == "Tiger":
+            print("INFO: myshare currently skips PLI and AILAB accounts")
+    elif cluster_name == "Stellar":
         num_before = len(mytree.root_to_user_paths)
         _ = mytree.tree.remove_subtree("cimes (--)")
         mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "cimes (--)" not in "".join(path)]
         mytree.num_accounts = len(mytree.root_to_user_paths)
         if num_before - mytree.num_accounts:
-            print("INFO: Temporarily ignoring CIMES accounts")
+            print("INFO: myshare currently skips CIMES accounts")
+    elif cluster_name == "Tiger":
+        num_before = len(mytree.root_to_user_paths)
+        _ = mytree.tree.remove_subtree("cimes (--)")
+        mytree.root_to_user_paths = [path for path in mytree.root_to_user_paths if "cimes (--)" not in "".join(path)]
+        mytree.num_accounts = len(mytree.root_to_user_paths)
+        if num_before - mytree.num_accounts:
+            print("INFO: myshare currently skips CIMES accounts")
     if args.tree:
         print(mytree.print_tree())
         sys.exit(0)
@@ -165,7 +158,6 @@ if __name__ == "__main__":
                                                  output_width=c.WIDTH,
                                                  fields=fields_shares)
             print(table)
-
             if args.only is None and mytree.num_accounts > 1 and num_accounts_shown + 1 < mytree.num_accounts:
                 print("\n\n")
                 print("─" * c.WIDTH)
@@ -234,7 +226,17 @@ if __name__ == "__main__":
         fs = mytree.tree[node_id].data.fair_share
         print(mytree.format_fairshare_line(fs))
         print()
-        print(mytree.explain(fs))
+        if cluster_name != "Stellar":
+            print(mytree.explain(fs))
+        else:
+            msg = ('All Stellar users are organized under a single '
+                   'account hierarchy tree. However, the "cimes", "pppl" and "pu" '
+                   'accounts each have dedicated compute nodes so '
+                   'differences in Fairshare values between these accounts are not '
+                   'relevant. The "cimes" account (not shown) is typically '
+                   'assigned Fairshares values between [0.75, 1.00].')
+            wrapper = textwrap.TextWrapper(width=c.WIDTH)
+            print(textwrap.fill(msg), end="")
         top_level_shares = mytree.get_top_level_shares(node_id_top_level, path)
         #print(f"Top-level shares: {top_level_shares}")
         print()
@@ -282,7 +284,8 @@ if __name__ == "__main__":
                    f'of {round(float(fs), 3)}.')
             msg += ' Your jobs must wait in the queue until they accumulate enough priority to run.'
         wrapper = textwrap.TextWrapper(width=c.WIDTH)
-        print(wrapper.fill(msg))
+        if cluster_name != "Stellar":
+            print(wrapper.fill(msg))
 
         if args.concise:
             print()
@@ -319,7 +322,7 @@ if __name__ == "__main__":
             print(wrapper.fill(msg))
             print()
             for i, nid in enumerate(path_skip[:-1]):
-                level2 = f"{term.bold}{nid.split()[0]}{term.normal}"
+                level2 = f"{term.bold}{term.blue}{nid.split()[0]}{term.normal}"
                 table = mytree.get_descendants_table(node_id=nid,
                                                      decimals=1,
                                                      tabbing=i,
@@ -345,7 +348,7 @@ if __name__ == "__main__":
                     print(f"{' ' * 5 * (i - 0)}│")
                     print(f"{' ' * 5 * (i - 0)}└────", end="")
 
-            j = SingleJobBreakdown(args.user, fs)
+            #j = SingleJobBreakdown(args.user, fs)
             """
             j.get_job_data()
             j.parse()
@@ -368,4 +371,4 @@ if __name__ == "__main__":
     print()
     print(textwrap.fill(msg, width=c.WIDTH))
     print()
-    print(f"    {c.MORE_INFO_URL}\n")
+    print(f"   {c.MORE_INFO_URL}\n")

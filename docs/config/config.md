@@ -14,6 +14,14 @@ Precision or number of decimal digits for fairshare values:
 FAIRSHARE_DIGITS = 4
 ```
 
+# if this path is found for a given node then ignore root
+# otherwise level 1 of the tree is considered where slurm does the most important stuff
+# this is needed for computing department shares against a total
+# if this path is found then ignore root and start at end of path
+# is a pattern needed to differentiate different clusters?
+# Use --skip=total,pli,ailab to override these config.py settings
+# Use --skip="" to not skip any accounts
+
 Accounts that correspond to independent subtrees under the root account:
 
 ````

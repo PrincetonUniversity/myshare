@@ -13,9 +13,10 @@ Note: Do not use treelib 1.7.0 or you will encounter errors when trees are displ
 ## Installation
 
 ```
+$ python3 --version  # 3.12+
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-(.venv) $ pip3 install python==3.12 treelib==1.8.0 blessed==1.20.0
+(.venv) $ pip3 install treelib==1.8.0 blessed==1.20.0
 (.venv) $ git clone https://github.com/PrincetonUniversity/myshare
 ```
 

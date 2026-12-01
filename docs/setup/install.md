@@ -15,9 +15,10 @@
 ### Installation
 
 ```
+$ python3 --version  # 3.12+
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-(.venv) $ pip3 install python==3.12 treelib==1.8.0 blessed==1.20.0
+(.venv) $ pip3 install treelib==1.8.0 blessed==1.20.0
 (.venv) $ git clone https://github.com/PrincetonUniversity/myshare
 (.venv) $ python3 myshare.py
 ```
@@ -28,3 +29,11 @@ Other projects
        https://hpc-docs.uni.lu/slurm/fairsharing/
 
        Box-drawing characters are used in the output.
+
+Leading spaces in each line of the output of sshare are used to determine
+   the level of the tree.
+
+   Note that andlinger has users at level 5 in the tree.
+
+   from sharetree import ShareTree
+   mytree = ShareTree(); mytree.get_raw_data(); mytree.parse()
