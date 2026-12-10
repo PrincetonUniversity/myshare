@@ -256,7 +256,8 @@ if __name__ == "__main__":
         mytree.draw_subtree(node_id_top_level, path, args.user)
         fs = mytree.tree[node_id].data.fair_share
         print(mytree.format_fairshare_line(fs))
-        print()
+        if cluster_name != "Della":
+            print()
         if cluster_name == "Stellar" and not args.expert:
             msg = ('All Stellar users are organized within a single '
                    'account hierarchy. However, the "cimes", "pppl", and "pu" '
@@ -306,7 +307,7 @@ if __name__ == "__main__":
                    f'when the cluster is fully utilized.')
             if inverse_levelfs > 1 and cluster_name == "Della":
                 msg += (f' However, "{accnt}" is currently over-served by a factor of {inverse_levelfs}.')
-            else:
+            elif inverse_levelfs > 1:
                 msg += (f' However, "{accnt}" is currently '
                         f'over-served by a factor of {inverse_levelfs}, resulting in your{somewhat}low fairshare value '
                         f'of {round(float(fs), 3)}.')
@@ -317,7 +318,7 @@ if __name__ == "__main__":
                    f'when the cluster is fully utilized.')
             if inverse_levelfs > 1 and cluster_name == "Della":
                 msg += (f' However, "{accnt}" is currently over-served by a factor of {inverse_levelfs}.')
-            else:
+            elif inverse_levelfs > 1:
                 msg += (f' However, "{accnt}" is currently '
                    f'over-served by a factor of {inverse_levelfs}, resulting in your low fairshare value '
                    f'of {round(float(fs), 3)}.')
