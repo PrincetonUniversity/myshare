@@ -271,7 +271,7 @@ class ShareTree:
         """Return tuple of min and max fairshare values of the leaves of the
            subtree of the specified node (descendant)."""
         if descendant.is_leaf():
-            return ("--", "--")
+            return ("   --", "   --")
         nodes = self.tree.leaves(descendant.identifier)
         values = [float(node.data.fair_share)
                   for node in nodes
@@ -284,9 +284,13 @@ class ShareTree:
 
 
     @staticmethod
-    def column_width(name: str, values: list[str]) -> tuple[str, int]:
+    def column_width(name: str,
+                     values: list[str],
+                     show_zero_usage: bool = True) -> tuple[str, int]:
         """Return a tuple of the column width and padded column name."""
         name_width = len(name)
+        if name == "LevelFS" and not show_zero_usage:
+            values = [value.replace("infinity", "") for value in values]
         values_width = max(map(len, values))
         if values_width <= name_width:
             return (name, name_width)
@@ -307,6 +311,15 @@ class ShareTree:
            users with zero Usage not known."""
         if not columns:
             return ""
+        ### START HACK ###
+        import utilities
+        if utilities.get_cluster_name().startswith("della"):
+            if "Fairshare" in columns:
+                columns = {
+                           ("Fairshare*" if k == "Fairshare" else k): v
+                            for k, v in columns.items()
+                          }
+        ### END   HACK ###
         term = Terminal()
         num_columns = len(columns)
         names = [""]
@@ -317,7 +330,7 @@ class ShareTree:
         index_account = None
         index_user = None
         for i, (name, values) in enumerate(columns.items()):
-            n, w = ShareTree.column_width(name, values)
+            n, w = ShareTree.column_width(name, values, show_zero_usage)
             names.append(n)
             widths.append(w)
             if name == "Usage":
@@ -448,6 +461,7 @@ class ShareTree:
         #if len(set(shares)) > 1:
         shares = self.add_proportions(shares, decimals=decimals)
         usage_props = self.add_proportions(usage, decimals=decimals)
+        #users_props = self.add_proportions(users, decimals=decimals)
 
         all_users = bool(all(ch.is_leaf() and "(--)" not in ch.identifier
                          for ch in self.tree.children(node_id)))
@@ -757,7 +771,11 @@ class ShareTree:
         else:
             color = "black"
         fs_color = ShareTree.colorize(fs_str, style="bold", color=color)
-        label = ShareTree.colorize("Fairshare:", style="bold", color="black")
+        import utilities
+        if utilities.get_cluster_name().startswith("della"):
+            label = ShareTree.colorize("Fairshare*:", style="bold", color="black")
+        else:
+            label = ShareTree.colorize("Fairshare:", style="bold", color="black")
         return f"{padding}{label} {fs_color}"
 
 

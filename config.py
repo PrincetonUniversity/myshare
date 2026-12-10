@@ -5,7 +5,7 @@ WIDTH = 80
 FAIRSHARE_DIGITS = 3
 
 # tuple of accounts that correspond to independent subtrees under the root account
-SKIP_ROOT_ACCOUNTS = ("total",)
+SKIP_ROOT_ACCOUNTS = ("total", "cpu", "public-gpu")
 
 # if set then will be displayed at bottom of output when walking the tree
 MORE_INFO_URL = "https://researchcomputing.princeton.edu/support/knowledge-base/job-priority"

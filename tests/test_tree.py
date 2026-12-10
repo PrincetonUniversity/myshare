@@ -411,7 +411,9 @@ def test_get_descendants_table(account_tree):
                 "1     u1       tom   333 (90%)   infinity       0.555\n"
                 "2     u1       pli    33  (9%)          6       0.500\n"
                 "3     u2       pli     3  (1%)          6       0.550\n")
-    assert t.get_descendants_table(node_id="pli (--)", args_account="pli") == expected
+    assert t.get_descendants_table(node_id="pli (--)",
+                                   args_account="pli",
+                                   show_zero_usage=True) == expected
 
 
 @pytest.mark.parametrize("path_list, skip_root_accounts, expected", [

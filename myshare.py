@@ -1,4 +1,5 @@
 import argparse
+from functools import partial
 import os
 import sys
 import textwrap
@@ -18,7 +19,8 @@ except ModuleNotFoundError:
 if __name__ == "__main__":
 
     d = "myshare explains Slurm queue times and shows usage by user and account"
-    parser = argparse.ArgumentParser(description=d)
+    formatter = partial(argparse.HelpFormatter, width=c.WIDTH)
+    parser = argparse.ArgumentParser(description=d, formatter_class=formatter)
     parser.add_argument("-u", "--user", type=str, default=os.environ.get("USER"),
                         help="username of the user (default is the current user)")
     parser.add_argument("-t", "--tree", action="store_true",
@@ -90,6 +92,31 @@ if __name__ == "__main__":
     except ShareTreeError as e:
         print(f"ERROR: {e}")
         sys.exit(1)
+
+
+    ### TODO HACK ###
+    if cluster_name == "Della" and not args.expert:
+        mn, mx = mytree.min_max_fairshare(mytree.tree["gpu (--)"])
+        mn = float(mn) if mn != "--" else mn
+        mx = float(mx) if mx != "--" else mx
+        for nid in mytree.tree.expand_tree(nid="gpu (--)"):
+            if nid == "gpu (--)":
+                continue  # skip the parent node itself
+            node = mytree.tree[nid]
+            if node.data.fair_share != "--":
+                node.data.fair_share = float(node.data.fair_share) - mn
+                node.data.fair_share = str((1 / (mx - mn)) * node.data.fair_share)
+        mn, mx = mytree.min_max_fairshare(mytree.tree["cpu (--)"])
+        mn = float(mn) if mn != "--" else mn
+        mx = float(mx) if mx != "--" else mx
+        for nid in mytree.tree.expand_tree(nid="cpu (--)"):
+            if nid == "cpu (--)":
+                continue  # skip the parent node itself
+            node = mytree.tree[nid]
+            if node.data.fair_share != "--":
+                node.data.fair_share = float(node.data.fair_share) - mn
+                node.data.fair_share = str((1 / (mx - mn)) * node.data.fair_share)
+    ### END  HACK ###
 
     if c.REMOVE_ROOT_USER:
         mytree.remove_root_user(args.verbose)
@@ -230,16 +257,18 @@ if __name__ == "__main__":
         fs = mytree.tree[node_id].data.fair_share
         print(mytree.format_fairshare_line(fs))
         print()
-        if cluster_name != "Stellar" or args.expert:
-            print(mytree.explain(fs))
-        else:
-            msg = ('All Stellar users are organized under a single '
-                   'account hierarchy tree. However, the "cimes", "pppl", and "pu" '
-                   'accounts each have dedicated compute nodes, so '
-                   'differences in Fairshare values between these accounts are not '
-                   'relevant. The "cimes" account (not shown) is typically '
-                   'assigned Fairshare values between [0.75, 1.00].')
+        if cluster_name == "Stellar" and not args.expert:
+            msg = ('All Stellar users are organized within a single '
+                   'account hierarchy. However, the "cimes", "pppl", and "pu" '
+                   'accounts each have dedicated compute nodes, making '
+                   'differences in Fairshare values less relevant. '
+                   'The "cimes" account (not shown) is typically '
+                   'assigned Fairshare values ranging from 0.75 and 1.')
             print(textwrap.fill(msg, width=c.WIDTH), end="")
+        elif cluster_name == "Della" and not args.expert:
+            pass
+        else:
+            print(mytree.explain(fs))
         top_level_shares = mytree.get_top_level_shares(node_id_top_level, path)
         #print(f"Top-level shares: {top_level_shares}")
         print()
@@ -248,12 +277,15 @@ if __name__ == "__main__":
         accnt, ratio, _, pct = top_level_shares.split()
         accnt = accnt.replace(":", "")
         shares_accnt, shares_total = ratio.split("/")
-        pct_fmt = round(100 * int(shares_accnt) / int(shares_total), 2)
+        tot = int(shares_total)
+        pct_raw = 100 * int(shares_accnt) / tot if tot != 0 else 0.0
         one_level_down_idx = path.index(node_id_top_level) + 1
         one_level_down_nid = path[one_level_down_idx]
         levelfs = float(mytree.tree[one_level_down_nid].data.level_fs)
         inverse_levelfs = round(1/levelfs, 1) if levelfs > 0 else 0
-        only_switch = " only " if pct_fmt < 10 else " "
+        only_switch = " only " if pct_raw < 10 else " "
+        decimals = 2 if pct_raw < 1 else 1
+        pct_fmt = f"{pct_raw:.{decimals}f}".rstrip("0").rstrip(".")
 
         if round(float(fs), 3) > 0.75:
             msg = (f'Note that the "{accnt}" account holds {shares_accnt} of the {shares_total} shares '
@@ -272,7 +304,9 @@ if __name__ == "__main__":
             msg = (f'The "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
                    f'on {cluster_name}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
                    f'when the cluster is fully utilized.')
-            if inverse_levelfs > 1:
+            if inverse_levelfs > 1 and cluster_name == "Della":
+                msg += (f' However, "{accnt}" is currently over-served by a factor of {inverse_levelfs}.')
+            else:
                 msg += (f' However, "{accnt}" is currently '
                         f'over-served by a factor of {inverse_levelfs}, resulting in your{somewhat}low fairshare value '
                         f'of {round(float(fs), 3)}.')
@@ -281,7 +315,9 @@ if __name__ == "__main__":
             msg = (f'The "{accnt}" account holds{only_switch}{shares_accnt} of the {shares_total} shares '
                    f'on {cluster_name}. This corresponds to an expected usage of {shares_accnt}/{shares_total} = {pct_fmt}% '
                    f'when the cluster is fully utilized.')
-            if inverse_levelfs > 1:
+            if inverse_levelfs > 1 and cluster_name == "Della":
+                msg += (f' However, "{accnt}" is currently over-served by a factor of {inverse_levelfs}.')
+            else:
                 msg += (f' However, "{accnt}" is currently '
                    f'over-served by a factor of {inverse_levelfs}, resulting in your low fairshare value '
                    f'of {round(float(fs), 3)}.')
@@ -325,13 +361,15 @@ if __name__ == "__main__":
             print(wrapper.fill(msg))
             print()
             for i, nid in enumerate(path_skip[:-1]):
-                level2 = f"{term.bold}{term.blue}{nid.split()[0]}{term.normal}"
+                #level2 = f"{term.bold}{term.blue}{nid.split()[0]}{term.normal}"
+                level2 = nid.split()[0]
+                show_zero_usage_local = True if i == 0 else args.show_zero_usage
                 table = mytree.get_descendants_table(node_id=nid,
                                                      decimals=1,
                                                      tabbing=i,
                                                      vertical_line=True,
                                                      accounts_to_color=accounts_to_color,
-                                                     show_zero_usage=args.show_zero_usage,
+                                                     show_zero_usage=show_zero_usage_local,
                                                      output_width=c.WIDTH,
                                                      user_to_color=args.user)
                 if (nid != path_skip[-2] and path_skip[i + 1].split()[0] not in table) or \
