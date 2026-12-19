@@ -95,7 +95,8 @@ if __name__ == "__main__":
 
 
     ### TODO HACK ###
-    if cluster_name == "Della" and not args.expert:
+    if False and cluster_name == "Della" and not args.expert:
+        # GPU
         mn, mx = mytree.min_max_fairshare(mytree.tree["gpu (--)"])
         mn = float(mn) if mn != "--" else mn
         mx = float(mx) if mx != "--" else mx
@@ -104,8 +105,13 @@ if __name__ == "__main__":
                 continue  # skip the parent node itself
             node = mytree.tree[nid]
             if node.data.fair_share != "--":
-                node.data.fair_share = float(node.data.fair_share) - mn
-                node.data.fair_share = str((1 / (mx - mn)) * node.data.fair_share)
+                node.data.fair_share = (float(node.data.fair_share) - mn) / (mx - mn)
+                if node.data.fair_share < 0:
+                    node.data.fair_share = 0
+                if node.data.fair_share > 1:
+                    node.data.fair_share = 1
+                node.data.fair_share = str(node.data.fair_share)
+        # CPU
         mn, mx = mytree.min_max_fairshare(mytree.tree["cpu (--)"])
         mn = float(mn) if mn != "--" else mn
         mx = float(mx) if mx != "--" else mx
@@ -114,11 +120,15 @@ if __name__ == "__main__":
                 continue  # skip the parent node itself
             node = mytree.tree[nid]
             if node.data.fair_share != "--":
-                node.data.fair_share = float(node.data.fair_share) - mn
-                node.data.fair_share = str((1 / (mx - mn)) * node.data.fair_share)
+                node.data.fair_share = (float(node.data.fair_share) - mn) / (mx - mn)
+                if node.data.fair_share < 0:
+                    node.data.fair_share = 0
+                if node.data.fair_share > 1:
+                    node.data.fair_share = 1
+                node.data.fair_share = str(node.data.fair_share)
     ### END  HACK ###
 
-    if c.REMOVE_ROOT_USER:
+    if c.REMOVE_ROOT_USER and not args.expert:
         mytree.remove_root_user(args.verbose)
     if cluster_name == "Della" and not args.expert:
         num_before = len(mytree.root_to_user_paths)

@@ -1,11 +1,8 @@
-"""Assume 'sponsor (user)' is unique over the tree. Will get conflicts otherwise.
-   Same is true with 'association (--)'. Could use uid to resolve the first issue.
-
+"""
    mypy is used for static type checking. This explains the appearance of
    comments such as:
 
        # type: ignore[return-value]
-
 """
 
 import re
@@ -277,21 +274,17 @@ class ShareTree:
                   for node in nodes
                   if node.data.fair_share != "--"]
         if not values:
-            return ("--", "--")
+            return ("   --", "   --")
         minimum = self.format_fairshare(min(values))
         maximum = self.format_fairshare(max(values))
         return (minimum, maximum)
 
 
     @staticmethod
-    def column_width(name: str,
-                     values: list[str],
-                     show_zero_usage: bool = True) -> tuple[str, int]:
-        """Return a tuple of the column width and padded column name."""
+    def column_width(name: str, values: list[str]) -> tuple[str, int]:
+        """Return a tuple of the padded column name and column width."""
         name_width = len(name)
-        if name == "LevelFS" and not show_zero_usage:
-            values = [value.replace("infinity", "") for value in values]
-        values_width = max(map(len, values))
+        values_width = max(map(len, values), default=0)
         if values_width <= name_width:
             return (name, name_width)
         num_spaces = (values_width - name_width) // 2
@@ -311,6 +304,7 @@ class ShareTree:
            users with zero Usage not known."""
         if not columns:
             return ""
+
         ### START HACK ###
         import utilities
         if utilities.get_cluster_name().startswith("della"):
@@ -320,22 +314,26 @@ class ShareTree:
                             for k, v in columns.items()
                           }
         ### END   HACK ###
+        if not show_zero_usage and "Usage" in columns:
+            keep = [i
+                    for i, usage_val in enumerate(columns["Usage"])
+                    if usage_val != "0" and not usage_val.startswith("0 ")]
+            columns = {name: [values[i] for i in keep]
+                       for name, values in columns.items()}
+
         term = Terminal()
         num_columns = len(columns)
         names = [""]
         first_column_length = len(next(iter(columns.values())))
         widths = [len(str(first_column_length))]
 
-        index_usage = None
         index_account = None
         index_user = None
         for i, (name, values) in enumerate(columns.items()):
-            n, w = ShareTree.column_width(name, values, show_zero_usage)
+            n, w = ShareTree.column_width(name, values)
             names.append(n)
             widths.append(w)
-            if name == "Usage":
-                index_usage = i
-            elif name == "Account":
+            if name == "Account":
                 index_account = i
             elif name == "User":
                 index_user = i
@@ -350,12 +348,7 @@ class ShareTree:
         total_dash_width = sum(widths[1:]) + (num_columns - 1) * len(sp)
         lines.append(f"{vline}{' ' * widths[0]}{sp}{'─' * total_dash_width}")
 
-        row_index = 1
-        for vals in zip(*columns.values()):
-            if not show_zero_usage and index_usage is not None:
-                usage_val = vals[index_usage]
-                if usage_val == "0" or usage_val.startswith("0 "):
-                    continue
+        for row_index, vals in enumerate(zip(*columns.values()), start=1):
             pre, post = "", ""
             if user_to_color or accounts_to_color:
                 if index_account is not None and vals[index_account] in accounts_to_color:
@@ -368,7 +361,6 @@ class ShareTree:
             row_cells.extend(f"{val:>{widths[j+1]}}" for j, val in enumerate(vals))
             row_str = sp.join(row_cells)
             lines.append(f"{vline}{pre}{row_str}{post}")
-            row_index += 1
         if caption:
             lines.append(f"{vline}")
             for cap in caption.split("\n"):
